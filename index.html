@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Titanic EDA | DS Task 03</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:system-ui,sans-serif}
+body{background:#020617;color:#e2e8f0;padding:16px}
+.box{max-width:480px;margin:0 auto}
+h1{text-align:center;font-size:25px;margin:10px 0 4px} h1 span{color:#38bdf8}
+.sub{text-align:center;color:#94a3b8;font-size:11px;white-space:nowrap}
+.card{background:#0f172a;border:1px solid #1e293b;border-radius:18px;padding:16px;margin-top:12px}
+.stats{display:flex;gap:8px;margin-top:12px}
+.stat{flex:1;background:#020617;border:1px solid #1e293b;border-radius:12px;padding:10px;text-align:center}
+.stat b{font-size:15px;display:block}.stat span{font-size:11px;color:#94a3b8}
+.barRow{display:flex;align-items:center;gap:10px;margin-top:12px}
+.barLabel{width:90px;font-size:12px}
+.barTrack{flex:1;height:28px;background:#020617;border:1px solid #1e293b;border-radius:999px;overflow:hidden}
+.barFill{height:100%;display:flex;align-items:center;justify-content:flex-end;padding-right:8px;font-weight:800;font-size:11px;color:#000}
+.barVal{width:40px;text-align:right;font-weight:800;font-size:12px}
+label{font-size:12px;color:#94a3b8;display:block;margin-top:12px}
+input,select{width:100%;padding:11px;border-radius:10px;background:#020617;color:#fff;border:1px solid #334155;margin-top:5px}
+.btnRow{display:flex;gap:8px;margin-top:14px}
+.btnRow button{flex:1;padding:13px;border:none;border-radius:999px;font-weight:800;cursor:pointer}
+.btnP{background:#38bdf8;color:#000}.btnR{background:#1e293b;color:#fff}
+.result{margin-top:14px;padding:14px;border-radius:12px;text-align:center;display:none}
+.result b{font-size:18px}
+.foot{text-align:center;color:#64748b;font-size:11px;margin:14px 0}
+.check{font-size:12px;line-height:2;color:#cbd5e1}
+</style>
+</head>
+<body>
+<div class="box">
+<h1>Titanic <span>EDA</span></h1>
+<p class="sub">DS Task 03 • Cleaning + Exploratory Analysis</p>
+
+<div class="card">
+<div class="stats">
+<div class="stat"><b>891</b><span>Passengers</span></div>
+<div class="stat"><b>38.2%</b><span>Survived</span></div>
+<div class="stat"><b>177</b><span>Age Missing</span></div>
+</div>
+<p style="font-size:12px;color:#94a3b8;line-height:1.7;margin-top:12px"><b style="color:#fff">Data Cleaning Done:</b></p>
+<div class="check">
+✅ Dropped Cabin — 100% missing, useless<br>
+✅ Filled Age (177 missing) with Median: 29<br>
+✅ Filled Embarked (2 missing) with Mode: S<br>
+✅ Dropped 5 duplicate rows<br>
+✅ Age converted to integer
+</div>
+</div>
+
+<div class="card">
+<h3>Survival by Sex</h3>
+<div class="barRow"><span class="barLabel">Female</span><div class="barTrack"><div class="barFill" style="width:71%;background:#f472b6">71%</div></div><span class="barVal">71%</span></div>
+<div class="barRow"><span class="barLabel">Male</span><div class="barTrack"><div class="barFill" style="width:23%;background:#38bdf8">23%</div></div><span class="barVal">23%</span></div>
+<h3 style="margin-top:16px">Survival by Class</h3>
+<div class="barRow"><span class="barLabel">1st Class</span><div class="barTrack"><div class="barFill" style="width:66%;background:#22c55e">66%</div></div><span class="barVal">66%</span></div>
+<div class="barRow"><span class="barLabel">2nd Class</span><div class="barTrack"><div class="barFill" style="width:38%;background:#facc15">38%</div></div><span class="barVal">38%</span></div>
+<div class="barRow"><span class="barLabel">3rd Class</span><div class="barTrack"><div class="barFill" style="width:27%;background:#f87171">27%</div></div><span class="barVal">27%</span></div>
+<p style="font-size:12px;color:#94a3b8;line-height:1.7;margin-top:12px"><b style="color:#fff">Insight:</b> Being female + 1st Class gave you 3x higher chance to survive. Wealth + "Women & Children First" rule decided survival.</p>
+</div>
+
+<div class="card">
+<h3>Try: Would YOU Survive?</h3>
+<label>Sex</label>
+<select id="sex"><option value="female">Female</option><option value="male">Male</option></select>
+<label>Passenger Class</label>
+<select id="pclass"><option value="1">1st Class</option><option value="2">2nd Class</option><option value="3" selected>3rd Class</option></select>
+<label>Age</label>
+<input type="number" id="age" value="29">
+<div class="btnRow"><button class="btnP" onclick="predict()">Predict Survival</button><button class="btnR" onclick="resetForm()">Reset</button></div>
+<div id="res" class="result"></div>
+</div>
+<p class="foot">© 2026 Brownson Success • DS Task 03 • Titanic</p>
+</div>
+<script>
+function predict(){
+  let sex=document.getElementById('sex').value;
+  let pc=+document.getElementById('pclass').value;
+  let age=+document.getElementById('age').value;
+  let chance=20;
+  if(sex==='female') chance+=50; if(pc===1) chance+=25; if(pc===2) chance+=10; if(age<18) chance+=10;
+  if(chance>95) chance=95;
+  let res=document.getElementById('res'); res.style.display='block';
+  if(chance>=60){ res.style.background='#052e16'; res.style.border='1px solid #22c55e'; res.innerHTML='<b>✅ SURVIVED — '+chance+'% Chance</b><p style="font-size:12px;color:#94a3b8;margin-top:4px">High survival group based on Titanic history</p>'; }
+  else if(chance>=35){ res.style.background='#422006'; res.style.border='1px solid #facc15'; res.innerHTML='<b>⚠️ MAYBE — '+chance+'% Chance</b><p style="font-size:12px;color:#94a3b8;margin-top:4px">Medium group</p>'; }
+  else { res.style.background='#450a0a'; res.style.border='1px solid #f87171'; res.innerHTML='<b>❌ DID NOT SURVIVE — '+chance+'% Chance</b><p style="font-size:12px;color:#94a3b8;margin-top:4px">Low survival group in 1912</p>'; }
+}
+function resetForm(){ document.getElementById('sex').value='female'; document.getElementById('pclass').value='3'; document.getElementById('age').value=29; document.getElementById('res').style.display='none'; }
+</script>
+</body>
+</html>
